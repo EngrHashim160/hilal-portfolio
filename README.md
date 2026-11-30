@@ -1,6 +1,6 @@
 # Muhammad Hashim
 
-AI Engineer based in Swabi, KPK, Pakistan.
+AI Engineer based in Islamabad, Pakistan.
 
 Currently working at AI Data House building applications with Machine Learning, Deep Learning, Computer Vision, Generative AI, and Agentic AI — plus voice agents and end-to-end automation systems.
 
