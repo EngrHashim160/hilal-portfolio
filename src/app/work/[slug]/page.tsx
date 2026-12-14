@@ -1,148 +1,112 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CustomMDX } from "@/components/mdx";
 import { getPosts } from "@/app/utils/utils";
-import { AvatarGroup, Button, Column, Flex, Heading, SmartImage, Text } from "@/once-ui/components";
-import { baseURL, routes } from "@/app/resources";
-import { person } from "@/app/resources/content";
+import { routes } from "@/app/resources";
+import { featuredProjects, shareImage } from "@/app/resources/showcase";
+import { clientProjects } from "@/app/resources/clientProjects";
+import { social } from "@/app/resources/content";
 import { formatDate } from "@/app/utils/formatDate";
+import { about } from "@/app/resources/content";
 import ScrollToHash from "@/components/ScrollToHash";
+import styles from "../work.module.scss";
 
-interface WorkParams {
-  params: {
-    slug: string;
-  };
+type WorkParams = { params: { slug: string } };
+
+function getProjects() {
+  return getPosts(["src", "app", "work", "projects"]);
 }
 
-export async function generateStaticParams(): Promise<{ slug: string }[]> {
-  if (!routes["/work"]) {
-    return [];
-  }
-
-  const posts = getPosts(["src", "app", "work", "projects"]);
-  return posts.map((post) => ({
-    slug: post.slug,
-  }));
+export function generateStaticParams() {
+  return routes["/work"] ? getProjects().map(({ slug }) => ({ slug })) : [];
 }
 
-export function generateMetadata({ params: { slug } }: WorkParams) {
-  if (!routes["/work"]) {
-    return {};
-  }
+export function generateMetadata({ params: { slug } }: WorkParams): Metadata {
+  if (!routes["/work"]) return {};
 
-  let post = getPosts(["src", "app", "work", "projects"]).find((post) => post.slug === slug);
+  const project = getProjects().find((entry) => entry.slug === slug);
+  if (!project) return {};
 
-  if (!post) {
-    return;
-  }
-
-  let {
-    title,
-    publishedAt: publishedTime,
-    summary: description,
-    images,
-    image,
-    team,
-  } = post.metadata;
-  let ogImage = image ? `https://${baseURL}${image}` : `https://${baseURL}/og?title=${title}`;
+  const { title, summary: description, publishedAt, images, image } = project.metadata;
+  const url = `/work/${slug}`;
+  const preview = [image, ...images].find((src) => /\.(?:png|jpe?g|webp)$/i.test(src ?? "")) ?? shareImage;
 
   return {
-    title,
+    title: `${title} | Hilal Ahmad`,
     description,
-    images,
-    team,
-    openGraph: {
-      title,
-      description,
-      type: "article",
-      publishedTime,
-      url: `https://${baseURL}/work/${post.slug}`,
-      images: [
-        {
-          url: ogImage,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [ogImage],
-    },
+    alternates: { canonical: url },
+    openGraph: { title, description, url, type: "article", publishedTime: publishedAt, images: [preview] },
+    twitter: { card: "summary_large_image", title, description, images: [preview] },
   };
 }
 
-export default function Project({ params }: WorkParams) {
-  if (!routes["/work"]) {
-    notFound();
-  }
+export default function Project({ params: { slug } }: WorkParams) {
+  if (!routes["/work"]) notFound();
 
-  let post = getPosts(["src", "app", "work", "projects"]).find((post) => post.slug === params.slug);
+  const projects = getProjects();
+  const project = projects.find((entry) => entry.slug === slug);
+  if (!project) notFound();
 
-  if (!post) {
-    notFound();
-  }
-
-  const avatars =
-    post.metadata.team?.map((person) => ({
-      src: person.avatar,
-    })) || [];
+  const { title, summary, tag, publishedAt, images, image, link } = project.metadata;
+  const featured = featuredProjects.find((entry) => entry.slug === slug);
+  const review = clientProjects.find((entry) => entry.slug === slug);
+  const upwork = social.find((item) => item.name === "Upwork")?.link;
+  const [cover, ...additionalImages] = images.length ? images : image ? [image] : [];
+  const related = featuredProjects.filter((entry) => entry.slug !== slug).slice(0, 2);
 
   return (
-    <Column as="section" maxWidth="m" horizontal="center" gap="l">
-      <script
-        type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "BlogPosting",
-            headline: post.metadata.title,
-            datePublished: post.metadata.publishedAt,
-            dateModified: post.metadata.publishedAt,
-            description: post.metadata.summary,
-            image: post.metadata.image
-              ? `https://${baseURL}${post.metadata.image}`
-              : `https://${baseURL}/og?title=${post.metadata.title}`,
-            url: `https://${baseURL}/work/${post.slug}`,
-            author: {
-              "@type": "Person",
-              name: person.name,
-            },
-          }),
-        }}
-      />
-      <Column maxWidth="xs" gap="16">
-        <Button href="/work" variant="tertiary" weight="default" size="s" prefixIcon="chevronLeft">
-          Projects
-        </Button>
-        <Heading variant="display-strong-s">{post.metadata.title}</Heading>
-      </Column>
-      {post.metadata.images.length > 0 && (
-       <SmartImage
-  priority
-  // aspectRatio="16 / 9"
-  radius="m"
-  alt="image"
-  style={{
-    objectFit: "contain", // ensures full image is visible inside
-    imageRendering: "pixelated",
-    width: "100%",
-    height: "100%",
-  }}
-  src={post.metadata.images[0]}
-/>
+    <article className={styles.caseStudy}>
+      <header className={styles.caseHeader}>
+        <Link className={styles.back} href="/work">All projects</Link>
+        <p className={styles.eyebrow}>{featured?.category ?? (tag || "Case study")}</p>
+        <h1>{title}</h1>
+        <p className={styles.summary}>{summary}</p>
+        <div className={styles.caseMeta}>
+          {publishedAt && <time dateTime={publishedAt}>{formatDate(publishedAt)}</time>}
+          {featured?.tools && <span>{featured.tools.join(" · ")}</span>}
+          {/^https?:\/\//i.test(link ?? "") && <a href={link}>Project source</a>}
+        </div>
+      </header>
 
+      {cover && (
+        <figure className={styles.caseArtwork}>
+          <div>
+            <Image src={cover} alt={featured?.imageAlt ?? `${title} project artwork`} fill priority sizes="(max-width: 760px) 90vw, 1000px" />
+          </div>
+          <figcaption>{featured?.artwork === "workflow" ? "Workflow screenshot" : featured?.artwork === "diagram" ? "Workflow diagram" : "Project artwork"}</figcaption>
+        </figure>
       )}
-      <Column style={{ margin: "auto" }} as="article" maxWidth="xs">
-        <Flex gap="12" marginBottom="24" vertical="center">
-          {post.metadata.team && <AvatarGroup reverse avatars={avatars} size="m" />}
-          <Text variant="body-default-s" onBackground="neutral-weak">
-            {post.metadata.publishedAt && formatDate(post.metadata.publishedAt)}
-          </Text>
-        </Flex>
-        <CustomMDX source={post.content} />
-      </Column>
+
+      <div className={styles.caseBody}>
+        <CustomMDX source={project.content} />
+        {review && (
+          <section className={styles.caseReview} aria-labelledby="client-feedback">
+            <h2 id="client-feedback">Client feedback</h2>
+            <p><strong>5.0 out of 5</strong> · Upwork · {review.date}</p>
+            <blockquote>“{review.quote}”</blockquote>
+            {upwork && <a href={upwork}>Hilal’s Upwork profile</a>}
+          </section>
+        )}
+        {additionalImages.length > 0 && <section className={styles.additionalImages} aria-labelledby="workflow-images">
+          <h2 id="workflow-images">More from the workflow</h2>
+          {additionalImages.map((src, index) => (
+            <figure key={src} className={styles.caseArtwork}>
+              <div><Image src={src} alt={`${title} workflow detail ${index + 1}`} fill sizes="(max-width: 760px) 90vw, 700px" /></div>
+            </figure>
+          ))}
+        </section>}
+      </div>
+
+      <aside className={styles.caseFooter} aria-label="Next steps">
+        <div>
+          <h2>More case studies</h2>
+          {related.map((entry) => <Link key={entry.slug} href={`/work/${entry.slug}`}>{entry.title}</Link>)}
+        </div>
+        <a className={styles.caseCta} href={about.calendar.link}>Discuss a similar project</a>
+      </aside>
       <ScrollToHash />
-    </Column>
+    </article>
   );
 }

@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import {
   Avatar,
   Button,
@@ -11,6 +12,7 @@ import {
   Text,
 } from "@/once-ui/components";
 import { baseURL } from "@/app/resources";
+import { shareImage } from "@/app/resources/showcase";
 import TableOfContents from "@/components/about/TableOfContents";
 import styles from "@/components/about/about.module.scss";
 import { person, about, social } from "@/app/resources/content";
@@ -18,7 +20,7 @@ import { person, about, social } from "@/app/resources/content";
 export async function generateMetadata() {
   const title = about.title;
   const description = about.description;
-  const ogImage = `https://${baseURL}/og?title=${encodeURIComponent(title)}`;
+  const ogImage = `https://${baseURL}${shareImage}`;
 
   return {
     title,
@@ -83,9 +85,9 @@ export default function About() {
             "@type": "Person",
             name: person.name,
             jobTitle: person.role,
-            description: about.intro.description,
+            description: about.description,
             url: `https://${baseURL}/about`,
-            image: `${baseURL}/images/${person.avatar}`,
+            image: `https://${baseURL}${person.avatar}`,
             sameAs: social
               .filter((item) => item.link && !item.link.startsWith("mailto:")) // Filter out empty links and email links
               .map((item) => item.link),
@@ -144,38 +146,17 @@ export default function About() {
             marginBottom="32"
           >
             {about.calendar.display && (
-              <a
+              <Button
                 href={about.calendar.link}
                 target="_blank"
                 rel="noreferrer"
-                className="text-decoration-none"
-                style={{ width: "fit-content" }}
+                prefixIcon="calendar"
+                variant="secondary"
+                size="s"
+                style={{ width: "fit-content", marginBottom: "1rem" }}
               >
-                <Flex
-                  fitWidth
-                  border="brand-alpha-medium"
-                  className={styles.blockAlign}
-                  style={{
-                    backdropFilter: "blur(var(--static-space-1))",
-                    cursor: "pointer",
-                  }}
-                  background="brand-alpha-weak"
-                  radius="full"
-                  padding="4"
-                  gap="8"
-                  marginBottom="m"
-                  vertical="center"
-                >
-                  <Icon paddingLeft="12" name="calendar" onBackground="brand-weak" />
-                  <Flex paddingX="8">Schedule a call</Flex>
-                  <IconButton
-                    href={about.calendar.link}
-                    data-border="rounded"
-                    variant="secondary"
-                    icon="chevronRight"
-                  />
-                </Flex>
-              </a>
+                Schedule a call
+              </Button>
             )}
             <Heading className={styles.textAlign} variant="display-strong-xl">
               {person.name}
@@ -192,10 +173,9 @@ export default function About() {
                 {social.map(
                   (item) =>
                     item.link && (
-                        <>
+                        <Fragment key={item.name}>
                             <Button
                                 className="s-flex-hide"
-                                key={item.name}
                                 href={item.link}
                                 prefixIcon={item.icon}
                                 label={item.name}
@@ -205,12 +185,11 @@ export default function About() {
                             <IconButton
                                 className="s-flex-show"
                                 size="l"
-                                key={`${item.name}-icon`}
                                 href={item.link}
                                 icon={item.icon}
                                 variant="secondary"
                             />
-                        </>
+                        </Fragment>
                     ),
                 )}
               </Flex>

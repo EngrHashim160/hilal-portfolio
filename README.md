@@ -1,27 +1,30 @@
-# Muhammad Hashim
+# Hilal Ahmad · AI Automation Portfolio
 
-AI Engineer based in Islamabad, Pakistan.
+A client-facing portfolio for Hilal Ahmad’s AI agents, CRM automation, and business workflows. The site includes case studies, a revenue estimator, and links to book a consultation or send an email.
 
-Currently working at AI Data House building applications with Machine Learning, Deep Learning, Computer Vision, Generative AI, and Agentic AI — plus voice agents and end-to-end automation systems.
-
-Core stack: Python, LangChain, LangGraph, LiveKit, Vapi, Retell AI, n8n, OpenClaw, Zapier, FastAPI, TensorFlow, Docker, AWS, Google Cloud Run, Model Context Protocol (MCP).
-
-## Built with
-
-This portfolio is built on the [Magic Portfolio](https://github.com/once-ui-system/magic-portfolio) template by Once UI (Next.js + MDX).
-
-## Getting started
+## Run locally
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-The site runs at `http://localhost:3000`.
+Open [localhost:3000](http://localhost:3000). On Windows PowerShell, use `npm.cmd` if script execution is disabled.
 
-To edit your content, update `src/app/resources/content.js` (bio, experience, skills, social links) and `src/app/resources/config.js` (theme, routes, base URL). Add projects as `.mdx` files in `src/app/work/projects/` and blog posts in `src/app/blog/posts/`.
+Run `npm run build` to create the static site in `out/`.
 
-## Contact
+## Deploy from GitHub
 
-- GitHub: https://github.com/EngrHashim160
-- Email: engrhashim160@gmail.com
+Connect the Vercel project to `EngrHashim160/hilal-portfolio`, use `main` as the production branch, and leave the root directory at the repository root. The checked-in `vercel.json` runs `npm ci` and `npm run build` and serves the static export in `out/`.
+
+If Vercel reports a successful deployment but the homepage returns 404, check the repository and commit shown under **Source**. A deployment sourced from `ghl-crm-pipeline-automation` needs to be reconnected to the portfolio repository before redeploying.
+
+## Update the site
+
+- Edit homepage sections in `src/app/page.tsx` and featured case studies in `src/app/resources/showcase.ts`. The project library reads every case study from its MDX metadata.
+- Update the bio, booking link, and social links in `src/app/resources/content.js`.
+- Add project case studies in `src/app/work/projects/` and articles in `src/app/blog/posts/`.
+- Update `baseURL` in `src/app/resources/config.js` if the domain changes. The homepage uses it for the canonical URL and social preview.
+- The social share image is `public/images/portfolio-social.png`.
+
+The case-study and article pages use Next.js, MDX, and the [Once UI Magic Portfolio](https://github.com/once-ui-system/magic-portfolio) template.

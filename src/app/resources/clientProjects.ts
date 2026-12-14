@@ -1,0 +1,32 @@
+﻿export const clientProjects = [
+  {
+    slug: "ghl-sales-funnel-checkout",
+    title: "GoHighLevel sales funnel and digital product checkout",
+    category: "GoHighLevel",
+    description: "A digital-product sales funnel and checkout automation built in GoHighLevel.",
+    tools: ["GoHighLevel", "Sales funnels", "Checkout"],
+    flow: ["Sales funnel", "Digital product", "Checkout"],
+    date: "November 2026",
+    quote: "Excellent work! Hilal completed the project professionally and delivered everything as expected. Communication was smooth, the work was high quality and all requirements were fulfilled on time.",
+  },
+  {
+    slug: "ghl-make-workflow-automation",
+    title: "Make.com and GoHighLevel workflow automation",
+    category: "GoHighLevel",
+    description: "A client engagement combining Make.com workflows, GoHighLevel CRM integrations, and AI automation.",
+    tools: ["GoHighLevel", "Make.com", "CRM automation"],
+    flow: ["Business event", "Make.com workflow", "GoHighLevel CRM"],
+    date: "July 2026",
+    quote: "Hilal did an excellent job on our Make.com and GoHighLevel automation project. He delivered high-quality workflows, integrations, and AI automations on time with great communication throughout.",
+  },
+  {
+    slug: "ai-support-order-tracking",
+    title: "AI customer support with order tracking and human handoff",
+    category: "AI & Agents",
+    description: "A CRM-integrated AI support agent for order tracking, knowledge-base questions, and escalation to a person.",
+    tools: ["AI agents", "CRM integration", "Knowledge base"],
+    flow: ["Customer question", "Order or knowledge lookup", "Answer or human handoff"],
+    date: "October 2026",
+    quote: "Hilal did a fantastic job building our AI support agent and integrating it with our CRM.",
+  },
+];

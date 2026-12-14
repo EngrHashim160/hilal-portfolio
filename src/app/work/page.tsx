@@ -1,112 +1,56 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPosts } from "@/app/utils/utils";
-import { Column, Heading, Text } from "@/once-ui/components";
-import { Projects } from "@/components/work/Projects";
-import { baseURL, routes } from "@/app/resources";
-import { person, work } from "@/app/resources/content";
+import { routes } from "@/app/resources";
+import { featuredProjects, shareImage } from "@/app/resources/showcase";
+import { ProjectLibrary } from "@/components/ProjectLibrary";
+import styles from "./work.module.scss";
 
-// Project categories rendered as labeled sections so clients can quickly tell
-// which platform each project was built on.
-const categories: { tag: string; title: string; subtitle: string }[] = [
-  {
-    tag: "n8n",
-    title: "n8n Automations",
-    subtitle: "AI-powered workflows and agents built in n8n",
-  },
-  {
-    tag: "Make.com",
-    title: "Make.com Automations",
-    subtitle: "Production scenarios with multi-branch routers and integrations",
-  },
-  {
-    tag: "AI & Agents",
-    title: "AI Agents & Applications",
-    subtitle: "Agentic systems, voice agents, and applied AI projects",
-  },
-];
+const title = "Project Library | Hilal Ahmad";
+const description = "Explore AI agents, n8n workflows, and Make.com integrations built by Hilal Ahmad.";
 
-export async function generateMetadata() {
-  if (!routes["/work"]) {
-    return {};
-  }
-
-  const title = work.title;
-  const description = work.description;
-  const ogImage = `https://${baseURL}/og?title=${encodeURIComponent(title)}`;
-
-  return {
-    title,
-    description,
-    openGraph: {
-      title,
-      description,
-      type: "website",
-      url: `https://${baseURL}/work/`,
-      images: [
-        {
-          url: ogImage,
-          alt: title,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [ogImage],
-    },
-  };
-}
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: "/work" },
+  openGraph: { title, description, url: "/work", images: [shareImage] },
+  twitter: { card: "summary_large_image", title, description, images: [shareImage] },
+};
 
 export default function Work() {
-  if (!routes["/work"]) {
-    notFound();
-  }
+  if (!routes["/work"]) notFound();
 
-  let allProjects = getPosts(["src", "app", "work", "projects"]);
+  const projects = getPosts(["src", "app", "work", "projects"])
+    .sort((a, b) => {
+      const rank = (slug: string) => {
+        const index = featuredProjects.findIndex((project) => project.slug === slug);
+        return index === -1 ? featuredProjects.length : index;
+      };
+      return rank(a.slug) - rank(b.slug) || b.metadata.publishedAt.localeCompare(a.metadata.publishedAt);
+    })
+    .map(({ slug, metadata }) => {
+      const featured = featuredProjects.find((project) => project.slug === slug);
+      return {
+        slug,
+        title: metadata.title,
+        description: metadata.summary,
+        category: metadata.tag || "Other",
+        image: metadata.images[0] ?? metadata.image,
+        imageAlt: featured?.imageAlt,
+        artwork: featured?.artwork,
+        tools: featured?.tools,
+        flow: featured?.flow,
+      };
+    });
 
   return (
-    <Column maxWidth="m">
-      <script
-        type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "CollectionPage",
-            headline: work.title,
-            description: work.description,
-            url: `https://${baseURL}/projects`,
-            image: `${baseURL}/og?title=Design%20Projects`,
-            author: {
-              "@type": "Person",
-              name: person.name,
-            },
-            hasPart: allProjects.map((project) => ({
-              "@type": "CreativeWork",
-              headline: project.metadata.title,
-              description: project.metadata.summary,
-              url: `https://${baseURL}/projects/${project.slug}`,
-              image: `${baseURL}/${project.metadata.image}`,
-            })),
-          }),
-        }}
-      />
-      <Column fillWidth gap="xl">
-        {categories.map((cat) => (
-          <Column key={cat.tag} fillWidth gap="m">
-            <Column gap="4" paddingX="l">
-              <Heading as="h2" variant="display-strong-xs">
-                {cat.title}
-              </Heading>
-              <Text variant="body-default-m" onBackground="neutral-weak">
-                {cat.subtitle}
-              </Text>
-            </Column>
-            <Projects category={cat.tag} />
-          </Column>
-        ))}
-      </Column>
-    </Column>
+    <div className={styles.library}>
+      <header className={styles.libraryHeading}>
+        <p className={styles.eyebrow}>Selected work and project archive</p>
+        <h1>Project library.</h1>
+        <p>See what each system does, how it connects to the tools people use, and where it takes work off a team’s plate.</p>
+      </header>
+      <ProjectLibrary projects={projects} />
+    </div>
   );
 }

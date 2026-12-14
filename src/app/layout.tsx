@@ -1,162 +1,93 @@
 import "@/once-ui/styles/index.scss";
 import "@/once-ui/tokens/index.scss";
+import "./portfolio-shell.scss";
 
-import classNames from "classnames";
-
-import { Footer, Header, RouteGuard } from "@/components";
-import { baseURL, effects, style } from "@/app/resources";
-
+import type { Metadata } from "next";
 import localFont from "next/font/local";
+import Link from "next/link";
+import { baseURL, style } from "@/app/resources";
+import { about, person, social } from "@/app/resources/content";
+import { ServicesMenu } from "@/components/ServicesMenu";
+import { PortfolioContent } from "@/components/PortfolioContent";
+import { ToastProvider } from "@/once-ui/components";
 
-import { person, home } from "@/app/resources/content";
-import { Background, Column, Flex, ToastProvider } from "@/once-ui/components";
-
-export async function generateMetadata() {
-  return {
-    metadataBase: new URL(`https://${baseURL}`),
-    title: home.title,
-    description: home.description,
-    icons: {
-      icon: "/favicon.ico",
-      shortcut: "/favicon.ico",
-      apple: "/favicon.ico",
-    },
-    openGraph: {
-      title: `${person.firstName}'s Portfolio`,
-      description: "Portfolio website showcasing my work.",
-      url: baseURL,
-      siteName: `${person.firstName}'s Portfolio`,
-      locale: "en_US",
-      type: "website",
-    },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-video-preview": -1,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-      },
-    },
-  };
-}
+export const metadata: Metadata = {
+  metadataBase: new URL(`https://${baseURL}`),
+  title: `${person.name} | ${person.role}`,
+  description: "GoHighLevel funnels, CRM workflows, and AI automation by Hilal Ahmad.",
+  icons: { icon: "/portfolio-icon.png" },
+};
 
 const primary = localFont({
   src: "../../public/fonts/Inter.ttf",
-  variable: "--font-primary",
+  variable: "--font-portfolio-heading",
+  weight: "700",
   display: "swap",
 });
 
-type FontConfig = {
-  variable: string;
-};
+const navigation = [
+  { path: "/work", label: "Work" },
+  { path: "/#reviews", label: "Reviews" },
+  { path: "/#process", label: "Process" },
+  { path: "/about", label: "About" },
+];
 
-/*
-	Replace with code for secondary and tertiary fonts
-	from https://once-ui.com/customize
-*/
-const secondary: FontConfig | undefined = undefined;
-const tertiary: FontConfig | undefined = undefined;
-/*
- */
-
-const code: FontConfig | undefined = undefined;
-
-interface RootLayoutProps {
-  children: React.ReactNode;
+function Wordmark() {
+  return (
+    <Link href="/" className="portfolio-wordmark">
+      <span aria-hidden="true">H</span>
+      {person.name}
+    </Link>
+  );
 }
 
-export default async function RootLayout({ children }: RootLayoutProps) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Flex
-      as="html"
+    <html
       lang="en"
-      background="page"
       data-neutral={style.neutral}
-      data-brand={style.brand}
-      data-accent={style.accent}
+      data-brand="emerald"
+      data-accent="moss"
       data-solid={style.solid}
       data-solid-style={style.solidStyle}
-      data-theme={style.theme}
+      data-theme="light"
       data-border={style.border}
       data-surface={style.surface}
       data-transition={style.transition}
-      className={classNames(
-        primary.variable,
-        secondary ? secondary.variable : "",
-        tertiary ? tertiary.variable : "",
-        code ? code.variable : "",
-      )}
+      className={`${primary.variable} portfolio-shell`}
     >
-      <ToastProvider>
-        <Column style={{ minHeight: "100vh" }} as="body" fillWidth margin="0" padding="0">
-          <Background
-            mask={{
-              cursor: effects.mask.cursor,
-              x: effects.mask.x,
-              y: effects.mask.y,
-              radius: effects.mask.radius,
-            }}
-            gradient={{
-              display: effects.gradient.display,
-              x: effects.gradient.x,
-              y: effects.gradient.y,
-              width: effects.gradient.width,
-              height: effects.gradient.height,
-              tilt: effects.gradient.tilt,
-              colorStart: effects.gradient.colorStart,
-              colorEnd: effects.gradient.colorEnd,
-              opacity: effects.gradient.opacity as
-                | 0
-                | 10
-                | 20
-                | 30
-                | 40
-                | 50
-                | 60
-                | 70
-                | 80
-                | 90
-                | 100,
-            }}
-            dots={{
-              display: effects.dots.display,
-              color: effects.dots.color,
-              size: effects.dots.size as any,
-              opacity: effects.dots.opacity as any,
-            }}
-            grid={{
-              display: effects.grid.display,
-              color: effects.grid.color,
-              width: effects.grid.width as any,
-              height: effects.grid.height as any,
-              opacity: effects.grid.opacity as any,
-            }}
-            lines={{
-              display: effects.lines.display,
-              opacity: effects.lines.opacity as any,
-            }}
-          />
-          <Flex fillWidth minHeight="16"></Flex>
-          <Header />
-          <Flex
-            position="relative"
-            zIndex={0}
-            fillWidth
-            paddingY="l"
-            paddingX="l"
-            horizontal="center"
-            flex={1}
-          >
-            <Flex horizontal="center" fillWidth minHeight="0">
-              <RouteGuard>{children}</RouteGuard>
-            </Flex>
-          </Flex>
-          <Footer />
-        </Column>
-      </ToastProvider>
-    </Flex>
+      <body className="portfolio-body">
+        <ToastProvider>
+          <a href="#main-content" className="portfolio-skip">Skip to content</a>
+          <header className="portfolio-header">
+            <div className="portfolio-frame">
+              <Wordmark />
+              <nav aria-label="Main navigation">
+                <ServicesMenu />
+                {navigation.map(({ path, label }) => <Link key={path} href={path}>{label}</Link>)}
+              </nav>
+              <a className="portfolio-header-cta" href={about.calendar.link}>Book a call</a>
+            </div>
+          </header>
+
+          <PortfolioContent>{children}</PortfolioContent>
+
+          <footer className="portfolio-footer">
+            <div className="portfolio-frame">
+              <div><Wordmark /><p>{person.role}</p></div>
+              <nav aria-label="More about Hilal">
+                <Link href="/about">About</Link>
+                <Link href="/work">All work</Link>
+                <Link href="/blog">Writing</Link>
+                <Link href="/gallery">Gallery</Link>
+                {social.filter(({ name }) => name === "Upwork").map(({ name, link }) =>
+                  <a key={name} href={link}>{name}</a>
+                )}
+              </nav>
+            </div>
+          </footer>
+        </ToastProvider>
+      </body>
+    </html>
   );
 }
